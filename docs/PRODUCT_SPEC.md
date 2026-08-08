@@ -1,6 +1,6 @@
 # Meyshan Med — Product and Build Specification
 
-Version 1.0 · 8 August 2026
+Version 1.1 · 8 August 2026
 
 ## 1. Product definition
 
@@ -161,7 +161,10 @@ protected exam questions, branding or screen design.
 | Viva Room | Oral explanation practice | Should |
 | Cohorts | Private study circles | Should |
 | Timetable import | Reduce manual planning | Later |
-| Licensed 3D anatomy | Layered spatial learning | Later |
+| Licensed 3D anatomy | Spatial orientation and guided structure learning | Must |
+| Life OS | Local next actions and academic record | Should |
+| Evidence bridge | Source discovery through PubMed | Should |
+| Phone bridge | Calendar, reminders and native sharing | Should |
 | Public content marketplace | Community publishing | Not planned |
 
 ## 8. Learning and planning model
@@ -230,6 +233,10 @@ clear rationale for every option.
 
 - Next.js App Router, React and TypeScript.
 - OpenNext adapter for Cloudflare Workers.
+- React Three Fiber anatomy viewer with a licensed-asset register and 2D fallback.
+- Installable PWA metadata, mobile calendar handoff and service worker.
+- Narrow PubMed/NCBI source-discovery API with safe parsing and caching.
+- Device-local GTD and academic vault with user-controlled export.
 - Pure TypeScript learning domain and deterministic planner.
 - Vitest unit tests.
 - No database, authentication, analytics or external AI calls yet.
@@ -270,6 +277,8 @@ sources.
 
 - Original responsive shell and brand direction.
 - Today, Clinical Atlas, Recall, Question Lab and Mastery views.
+- Life OS, phone bridge and evidence discovery.
+- Original interactive heart viewer using an explicitly licensed model.
 - Typed learning model, sample cardiovascular content and planner tests.
 - Cloudflare-compatible production build.
 
@@ -303,11 +312,15 @@ sources.
 
 The first foundation is acceptable when:
 
-- the five primary views work at desktop and phone widths;
+- the six primary views work at desktop and phone widths;
 - a learner can complete Daily Pulse steps and see progress update;
 - Clinical Atlas lens controls change the explanatory context;
-- the recall answer can be revealed and rated;
+- the heart model loads with rotate, zoom, reset and a visible fallback;
+- recall cards can be revealed, rated and advanced with pointer or keyboard;
 - Question Lab requires selection and explicit submission before feedback;
+- calendar exports include a reminder and valid portable event data;
+- local workspace data can be added and exported without claiming cloud privacy;
+- PubMed payloads fail safely when upstream data is malformed;
 - curriculum claims and medical explanations show their review status;
 - the planner is deterministic, time-bounded and covered by unit tests;
 - lint, TypeScript, unit tests, Next.js build and OpenNext build pass;

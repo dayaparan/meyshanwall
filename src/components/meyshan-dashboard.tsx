@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import type { LucideIcon } from "lucide-react";
 import {
   Activity,
@@ -12,6 +13,7 @@ import {
   ChevronRight,
   CircleUserRound,
   Clock3,
+  ClipboardCheck,
   Flame,
   HeartPulse,
   LayoutDashboard,
@@ -34,7 +36,44 @@ import { atlasLenses, activityCandidates, cardiovascularConcepts } from "@/lib/s
 import { buildDailyPlan } from "@/lib/planner";
 import type { LearningLens } from "@/lib/learning-model";
 
-type ViewName = "today" | "atlas" | "recall" | "questions" | "mastery";
+const HeartAtlasViewer = dynamic(
+  () => import("@/components/heart-atlas-viewer").then((module) => module.HeartAtlasViewer),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="viewer-module-loading" role="status">
+        <span /> Loading the 3D anatomy viewer…
+      </div>
+    ),
+  },
+);
+
+const MobileIntegrations = dynamic(
+  () => import("@/components/mobile-integrations").then((module) => module.MobileIntegrations),
+  { ssr: false },
+);
+
+const PwaBridge = dynamic(
+  () => import("@/components/pwa-bridge").then((module) => module.PwaBridge),
+  { ssr: false },
+);
+
+const LifeOS = dynamic(
+  () => import("@/components/life-os").then((module) => module.LifeOS),
+  { ssr: false },
+);
+
+const EvidenceStream = dynamic(
+  () => import("@/components/evidence-stream").then((module) => module.EvidenceStream),
+  { ssr: false },
+);
+
+const RecallDeck = dynamic(
+  () => import("@/components/recall-deck").then((module) => module.RecallDeck),
+  { ssr: false },
+);
+
+type ViewName = "today" | "atlas" | "recall" | "questions" | "mastery" | "workspace";
 
 interface NavigationItem {
   id: ViewName;
@@ -49,6 +88,7 @@ const navigation: NavigationItem[] = [
   { id: "recall", label: "Recall", icon: BrainCircuit, badge: "12" },
   { id: "questions", label: "Question Lab", icon: MessageCircleQuestion },
   { id: "mastery", label: "Mastery Map", icon: TrendingUp },
+  { id: "workspace", label: "Life OS", icon: ClipboardCheck },
 ];
 
 const viewMeta: Record<ViewName, { eyebrow: string; title: string }> = {
@@ -57,6 +97,7 @@ const viewMeta: Record<ViewName, { eyebrow: string; title: string }> = {
   recall: { eyebrow: "12 REVIEWS DUE", title: "Recall queue" },
   questions: { eyebrow: "ADAPTIVE PRACTICE", title: "Question Lab" },
   mastery: { eyebrow: "DUAL-CURRICULUM VIEW", title: "Mastery Map" },
+  workspace: { eyebrow: "PRIVATE-FIRST WORKSPACE", title: "Life OS" },
 };
 
 const masteryRows = [
@@ -83,29 +124,6 @@ function BrandMark() {
         <circle cx="19" cy="28" r="2" />
       </svg>
     </div>
-  );
-}
-
-function HeartSignal() {
-  return (
-    <svg className="heart-signal" viewBox="0 0 560 160" aria-hidden="true">
-      <defs>
-        <linearGradient id="signalGradient" x1="0" x2="1">
-          <stop offset="0%" stopColor="#65e6dc" stopOpacity="0" />
-          <stop offset="30%" stopColor="#65e6dc" />
-          <stop offset="75%" stopColor="#6fb8ff" />
-          <stop offset="100%" stopColor="#6fb8ff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M0 91h92l17-15 17 15h42l16-29 22 65 24-111 30 136 24-61h38l18-16 17 16h203"
-        fill="none"
-        stroke="url(#signalGradient)"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }
 
@@ -316,6 +334,8 @@ function TodayView({ onNavigate }: { onNavigate: (view: ViewName) => void }) {
           ))}
         </div>
       </section>
+
+      <MobileIntegrations />
     </div>
   );
 }
@@ -326,7 +346,28 @@ function AtlasView() {
 
   return (
     <div className="view-stack">
-      <section className="atlas-hero panel">
+      <section className="atlas-showcase panel">
+        <aside className="organ-rail" aria-label="Anatomical systems">
+          <div>
+            <span className="section-eyebrow">SYSTEM LENS</span>
+            <strong>Explore structure in context</strong>
+          </div>
+          <button type="button" className="is-active" aria-current="true">
+            <HeartPulse size={19} /><span><strong>Heart</strong><small>Interactive now</small></span><i>01</i>
+          </button>
+          <button type="button" disabled>
+            <BrainCircuit size={19} /><span><strong>Brain</strong><small>In curation</small></span><i>02</i>
+          </button>
+          <button type="button" disabled>
+            <Activity size={19} /><span><strong>Lungs</strong><small>In curation</small></span><i>03</i>
+          </button>
+          <div className="organ-rail-note">
+            <LockKeyhole size={15} /> Only reviewed, licensed models enter the atlas.
+          </div>
+        </aside>
+
+        <HeartAtlasViewer />
+
         <div className="atlas-copy">
           <span className="section-eyebrow">{lens.eyebrow}</span>
           <h1>{lens.title}</h1>
@@ -345,21 +386,15 @@ function AtlasView() {
             ))}
           </div>
           <div className="atlas-insight"><Sparkles size={16} /> {lens.insight}</div>
-        </div>
-
-        <div className="atlas-observatory" aria-label="Interactive cardiovascular concept observatory">
-          <div className="orbit-ring orbit-one" />
-          <div className="orbit-ring orbit-two" />
-          <HeartSignal />
-          <div className="observatory-core">
-            <HeartPulse size={42} strokeWidth={1.2} />
-            <strong>CARDIAC<br />CYCLE</strong>
-            <span>68% STABLE</span>
-          </div>
-          <button className="observatory-node node-a" type="button"><span>01</span>Filling</button>
-          <button className="observatory-node node-b" type="button"><span>02</span>Contraction</button>
-          <button className="observatory-node node-c" type="button"><span>03</span>Ejection</button>
-          <button className="observatory-node node-d" type="button"><span>04</span>Relaxation</button>
+          <dl className="atlas-facts">
+            <div><dt>Mode</dt><dd>External orientation</dd></div>
+            <div><dt>Interaction</dt><dd>Rotate · zoom · labels</dd></div>
+            <div><dt>Learning thread</dt><dd>Structure → pressure → flow</dd></div>
+            <div><dt>Review status</dt><dd>Demonstration only</dd></div>
+          </dl>
+          <button className="atlas-lesson-action" type="button">
+            Start a 7-minute guided lesson <ArrowUpRight size={16} />
+          </button>
         </div>
       </section>
 
@@ -415,75 +450,14 @@ function AtlasView() {
           ))}
         </div>
       </section>
+
+      <EvidenceStream />
     </div>
   );
 }
 
 function RecallView() {
-  const [revealed, setRevealed] = useState(false);
-  const [rating, setRating] = useState<string | null>(null);
-
-  const rateCard = (value: string) => {
-    setRating(value);
-    setRevealed(true);
-  };
-
-  return (
-    <div className="study-stage">
-      <div className="study-progress-row">
-        <span>Card 1 of 12</span>
-        <div><i style={{ width: "8%" }} /></div>
-        <span>~5 min</span>
-      </div>
-      <article className={`recall-card ${revealed ? "is-revealed" : ""}`}>
-        <div className="card-meta">
-          <span>CARDIAC PHYSIOLOGY</span>
-          <span>CURRICULUM MAPPING · REVIEW PENDING</span>
-        </div>
-        <div className="card-face">
-          <span className="card-number">01</span>
-          <p>Which phase begins immediately after closure of the mitral and tricuspid valves?</p>
-          {revealed ? (
-            <div className="answer-reveal">
-              <span>ANSWER</span>
-              <strong>Isovolumetric contraction</strong>
-              <p>
-                Ventricular pressure has exceeded atrial pressure, closing the AV
-                valves, while semilunar valves remain closed until ventricular
-                pressure exceeds aortic and pulmonary arterial pressure.
-              </p>
-            </div>
-          ) : (
-            <button className="reveal-button" type="button" onClick={() => setRevealed(true)}>
-              Reveal answer <ChevronRight size={17} />
-            </button>
-          )}
-        </div>
-        <div className="card-evidence">
-          <LockKeyhole size={14} /> Demonstration content · medical review pending
-        </div>
-      </article>
-
-      <div className="rating-grid" aria-label="Rate recall difficulty">
-        {[
-          ["Again", "1 min"],
-          ["Hard", "2 days"],
-          ["Good", "6 days"],
-          ["Easy", "12 days"],
-        ].map(([label, interval]) => (
-          <button
-            key={label}
-            type="button"
-            className={rating === label ? "is-selected" : ""}
-            onClick={() => rateCard(label)}
-          >
-            <span>{label}</span><small>{interval}</small>
-          </button>
-        ))}
-      </div>
-      <p className="keyboard-hint">Keyboard: 1 Again · 2 Hard · 3 Good · 4 Easy</p>
-    </div>
-  );
+  return <RecallDeck />;
 }
 
 function QuestionsView() {
@@ -688,6 +662,7 @@ export function MeyshanDashboard() {
           {activeView === "recall" ? <RecallView /> : null}
           {activeView === "questions" ? <QuestionsView /> : null}
           {activeView === "mastery" ? <MasteryView /> : null}
+          {activeView === "workspace" ? <LifeOS /> : null}
         </div>
 
         <footer className="app-footer">
@@ -711,6 +686,7 @@ export function MeyshanDashboard() {
           );
         })}
       </nav>
+      <PwaBridge />
     </div>
   );
 }
